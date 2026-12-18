@@ -917,10 +917,15 @@ void KeyboardItem::pointerDown(int id, const QPointF &pos, const QPointF &screen
 
     const bool hit = m_controller->layer().hit(pos, &p.row, &p.col);
     if (lcInput().isDebugEnabled()) {
+        // Geometry only: never which key was hit or where (that would put
+        // what the user types, PINs included, into the system log).
         const Key *hk = hit ? m_controller->layer().keyAt(p.row, p.col) : nullptr;
-        qCDebug(lcInput) << "down" << id << "item" << pos << "scene" << mapToScene(pos) << "screen" << screenPos
-                         << "itemRect" << QRectF(position(), size()) << "key" << (hk ? hk->rect : QRectF())
-                         << (hk ? (hk->label.isEmpty() ? hk->text : hk->label) : QStringLiteral("<none>"));
+        const QPointF inKey = hk && !hk->rect.isEmpty()
+            ? QPointF((pos.x() - hk->rect.x()) / hk->rect.width(), (pos.y() - hk->rect.y()) / hk->rect.height())
+            : QPointF(-1, -1);
+        qCDebug(lcInput) << "down" << id << "hit" << hit << "offset in key" << inKey
+                         << "itemRect" << QRectF(position(), size())
+                         << "window" << (window() ? window()->geometry() : QRect());
     }
     if (!hit)
         return;

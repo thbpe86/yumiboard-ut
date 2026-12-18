@@ -108,9 +108,14 @@ void InputMethod::relayout()
     if (!screen)
         return;
     const QRect sg = screen->geometry();
-    if (sg != m_requestedGeometry) {
-        // Ask for the whole screen once per screen change; never in response
-        // to the shell resizing us, or we would fight it.
+    // Ask for the whole screen. On Mir only once, as lomiri-keyboard does:
+    // Lomiri sizes the input-method surface itself (without its panel) and
+    // ignores later requests, but Qt would still report the requested size,
+    // so the keyboard would be laid out for a window taller than the one on
+    // screen and every touch would land ~one panel height below the key drawn
+    // there (seen after rotating the phone). Elsewhere (X11) the window has to
+    // follow screen changes itself.
+    if (m_requestedGeometry.isNull() || (!isMirClient() && sg != m_requestedGeometry)) {
         m_requestedGeometry = sg;
         m_window->setGeometry(sg);
     }
