@@ -182,6 +182,8 @@ void InputMethod::readEditorState()
     valid = false;
     const bool caps = host->autoCapitalizationEnabled(valid);
     s.autoCapsAllowed = !valid || caps;
+    qCDebug(lcPlugin) << "editor: contentType" << type << "-> " << int(s.contentType) << "hidden" << s.hiddenText
+                      << "prediction" << s.predictionAllowed << "correction" << s.correctionAllowed;
     m_controller->setEditorState(s);
 }
 
@@ -283,12 +285,14 @@ QString InputMethod::activeSubView(Maliit::HandlerState) const
 void InputMethod::commitText(const QString &text, int replaceStart, int replaceLength)
 {
     m_preedit.clear();
+    qCDebug(lcPlugin) << "commit length" << text.size() << "replace" << replaceStart << replaceLength;
     inputMethodHost()->sendCommitString(text, replaceStart, replaceLength, -1);
 }
 
 void InputMethod::setPreedit(const QString &text)
 {
     m_preedit = text;
+    qCDebug(lcPlugin) << "preedit length" << text.size();
     QList<Maliit::PreeditTextFormat> formats;
     if (!text.isEmpty())
         formats.append(Maliit::PreeditTextFormat(0, text.length(), Maliit::PreeditDefault));
@@ -302,6 +306,7 @@ void InputMethod::sendKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
         text = QStringLiteral("\r");
     else if (key == Qt::Key_Tab)
         text = QStringLiteral("\t");
+    qCDebug(lcPlugin) << "key" << Qt::Key(key) << modifiers;
     QKeyEvent press(QEvent::KeyPress, key, modifiers, text);
     inputMethodHost()->sendKeyEvent(press, Maliit::EventRequestBoth);
     QKeyEvent release(QEvent::KeyRelease, key, modifiers, text);
