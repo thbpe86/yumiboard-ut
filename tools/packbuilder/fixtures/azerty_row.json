@@ -1,0 +1,10 @@
+[
+  [
+    { "$": "text_key", "code": 4326, "label": "ღ" },
+    { "$": "multi_text_key", "codePoints": [2509, 2480], "label": "্র" },
+    { "$": "kana_selector", "hira": {"code": 12396, "label": "ぬ"}, "kata": {"code": 12492, "label": "ヌ"} },
+    { "$": "shift_state_selector", "shiftedManual": { "code": 33, "label": "!" }, "default": { "code": 49, "label": "1" } },
+    { "code":   39, "label": "'", "popup": { "relevant": [ { "code": 8218, "label": "‚" }, { "code": 8216, "label": "‘" } ] } },
+    { "code":  -11, "label": "shift", "type": "modifier" }
+  ]
+]

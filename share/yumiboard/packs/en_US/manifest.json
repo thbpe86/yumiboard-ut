@@ -1,0 +1,26 @@
+{
+  "id": "en_US",
+  "name": "English (US)",
+  "nativeName": "English (US)",
+  "version": 1,
+  "layouts": [
+    {"id": "qwerty", "name": "QWERTY", "file": "layouts/qwerty.json"}
+  ],
+  "defaultLayout": "qwerty",
+  "dictionary": "words.tkd",
+  "license": "Word list: CC BY 4.0. Layout: Apache-2.0.",
+  "sources": [
+    {
+      "name": "HeliBoard/AOSP dictionaries – main_en_US__experimental.combined",
+      "url": "https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/main_en_US__experimental.combined",
+      "license": "CC-BY-4.0",
+      "attribution": "Word frequencies derived from the Leipzig Corpora Collection (https://wortschatz.uni-leipzig.de/en/download/), via the Helium314/aosp-dictionaries project."
+    },
+    {
+      "name": "QWERTY layout",
+      "url": "https://github.com/florisboard/florisboard/blob/v0.5.2/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/qwerty.json",
+      "license": "Apache-2.0",
+      "attribution": "The FlorisBoard Contributors"
+    }
+  ]
+}

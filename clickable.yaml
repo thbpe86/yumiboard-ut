@@ -1,0 +1,17 @@
+# Build the OpenStore click:  clickable build --arch arm64
+clickable_minimum_required: 8.4.0
+builder: cmake
+framework: ubuntu-touch-24.04-1.x
+build_args:
+  - -DYUMIBOARD_CLICK=ON
+  - -DYUMIBOARD_BUILD_TESTS=OFF
+  - -DYUMIBOARD_BUILD_PREVIEW=OFF
+  - -DYUMIBOARD_BUILD_TOOLS=OFF
+  # - -DYUMIBOARD_CLICK_NAME=yumiboard.<your-openstore-namespace>
+  # - -DYUMIBOARD_PACK_INDEX_URL=https://<host>/packs/index.json
+dependencies_target:
+  - maliit-framework-dev
+  - qtbase5-private-dev
+  - qtdeclarative5-private-dev
+  - qtmultimedia5-dev
+kill: yumiboard-settings

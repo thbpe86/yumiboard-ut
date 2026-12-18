@@ -1,0 +1,15 @@
+{
+    "name": "@YUMIBOARD_CLICK_NAME@",
+    "title": "YumiBoard",
+    "description": "Fast on-screen keyboard with swipe typing, downloadable languages and themes",
+    "version": "@PROJECT_VERSION@",
+    "maintainer": "@YUMIBOARD_MAINTAINER@",
+    "architecture": "@CLICK_ARCH@",
+    "framework": "@CLICK_FRAMEWORK@",
+    "hooks": {
+        "yumiboard-settings": {
+            "apparmor": "yumiboard.apparmor",
+            "desktop": "yumiboard-settings.desktop"
+        }
+    }
+}

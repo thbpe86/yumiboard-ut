@@ -1,0 +1,30 @@
+{
+  "id": "da",
+  "name": "Danish",
+  "nativeName": "Dansk",
+  "version": 1,
+  "layouts": [
+    {
+      "id": "danish",
+      "name": "Danish (QWERTY)",
+      "file": "layouts/danish.json"
+    }
+  ],
+  "defaultLayout": "danish",
+  "dictionary": "words.tkd",
+  "license": "Word list: source lists under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Layouts: Apache-2.0.",
+  "sources": [
+    {
+      "name": "Helium314/aosp-dictionaries – main_da__experimental.combined",
+      "url": "https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/main_da__experimental.combined",
+      "license": "source lists under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+      "attribution": "source: created using [`wordlist.py`](scripts/wordlist.py) and [`wordlist_combined.py`](scripts/wordlist_combined.py), using word lists available at https://wortschatz.uni-leipzig.de/en/download/\nlicense: source lists under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+    },
+    {
+      "name": "FlorisBoard v0.5.2 layouts: danish; popups: da",
+      "url": "https://github.com/florisboard/florisboard",
+      "license": "Apache-2.0",
+      "attribution": "The FlorisBoard Contributors"
+    }
+  ]
+}

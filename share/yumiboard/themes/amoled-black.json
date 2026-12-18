@@ -1,0 +1,55 @@
+{
+  "id": "amoled-black",
+  "name": "AMOLED Black",
+  "author": "YumiBoard",
+  "dark": true,
+  "background": {
+    "color": "#000000",
+    "image": "",
+    "imageOpacity": 1
+  },
+  "key": {
+    "color": "#000000",
+    "pressed": "#262626",
+    "text": "#EDEDED",
+    "hint": "#7A7A7A",
+    "border": "#2E2E2E",
+    "borderWidth": 1,
+    "radius": 8,
+    "shadow": "#00000000",
+    "shadowSize": 0,
+    "gapH": 4,
+    "gapV": 7
+  },
+  "special": {
+    "color": "#0E0E0E",
+    "pressed": "#2A2A2A",
+    "text": "#BDBDBD"
+  },
+  "accent": {
+    "color": "#2E86FF",
+    "pressed": "#1C5FBF",
+    "text": "#FFFFFF"
+  },
+  "font": {
+    "family": "Ubuntu",
+    "scale": 0.42,
+    "bold": false
+  },
+  "popup": {
+    "color": "#1A1A1A",
+    "text": "#EDEDED",
+    "selected": "#2E86FF",
+    "selectedText": "#FFFFFF"
+  },
+  "suggestions": {
+    "background": "#000000",
+    "text": "#CFCFCF",
+    "highlight": "#5AA2FF",
+    "divider": "#262626"
+  },
+  "trail": {
+    "color": "#2E86FF",
+    "width": 5
+  }
+}

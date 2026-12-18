@@ -1,0 +1,24 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/Main.qml</file>
+        <file>qml/HomePage.qml</file>
+        <file>qml/SetupPage.qml</file>
+        <file>qml/LanguagesPage.qml</file>
+        <file>qml/PackStorePage.qml</file>
+        <file>qml/LayoutPage.qml</file>
+        <file>qml/TypingPage.qml</file>
+        <file>qml/FeedbackPage.qml</file>
+        <file>qml/ThemesPage.qml</file>
+        <file>qml/ThemeEditorPage.qml</file>
+        <file>qml/AboutPage.qml</file>
+        <file>qml/components/SettingsPage.qml</file>
+        <file>qml/components/KeyboardSpace.qml</file>
+        <file>qml/components/SectionHeader.qml</file>
+        <file>qml/components/SettingSwitch.qml</file>
+        <file>qml/components/SettingSlider.qml</file>
+        <file>qml/components/InfoLabel.qml</file>
+        <file>qml/components/ThemeSwatch.qml</file>
+        <file>qml/components/ColorPicker.qml</file>
+        <file>qml/components/KeyboardPreview.qml</file>
+    </qresource>
+</RCC>

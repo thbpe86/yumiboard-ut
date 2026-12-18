@@ -1,0 +1,36 @@
+{
+  "florisboard": {
+    "ref": "v0.5.2",
+    "base": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/assets/ime/keyboard",
+    "license": "Apache-2.0",
+    "attribution": "The FlorisBoard Contributors"
+  },
+  "wordlists": {
+    "base": "https://codeberg.org/Helium314/aosp-dictionaries/raw/branch/main/wordlists",
+    "browse": "https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists"
+  },
+  "defaults": {
+    "maxWords": 150000
+  },
+  "packs": [
+    {"id": "en_US", "name": "English (US)", "nativeName": "English (US)", "floris": "en-US", "wordlist": "main_en_US__experimental", "maxWords": 120000},
+    {"id": "en_GB", "name": "English (UK)", "nativeName": "English (UK)", "floris": "en-UK", "wordlist": "main_en_GB__experimental"},
+    {"id": "de", "name": "German", "nativeName": "Deutsch", "floris": "de-DE", "wordlist": "main_de",
+     "extraLayouts": ["german", "qwerty"]},
+    {"id": "fr", "name": "French", "nativeName": "Français", "floris": "fr-FR", "wordlist": "main_fr__experimental",
+     "extraLayouts": ["qwerty"]},
+    {"id": "es", "name": "Spanish", "nativeName": "Español", "floris": "es-ES", "wordlist": "main_es__experimental"},
+    {"id": "it", "name": "Italian", "nativeName": "Italiano", "floris": "it-IT", "wordlist": "main_it__experimental"},
+    {"id": "pt_PT", "name": "Portuguese", "nativeName": "Português", "floris": "pt-PT", "wordlist": "main_pt_PT__experimental"},
+    {"id": "nl", "name": "Dutch", "nativeName": "Nederlands", "layout": "qwerty", "popupMapping": "en", "wordlist": "main_nl__experimental"},
+    {"id": "pl", "name": "Polish", "nativeName": "Polski", "floris": "pl", "wordlist": "main_pl__experimental"},
+    {"id": "sv", "name": "Swedish", "nativeName": "Svenska", "floris": "sv-SE", "wordlist": "main_sv__experimental"},
+    {"id": "da", "name": "Danish", "nativeName": "Dansk", "floris": "da-DK", "wordlist": "main_da__experimental"},
+    {"id": "nb", "name": "Norwegian Bokmål", "nativeName": "Norsk bokmål", "floris": "nb-NO", "wordlist": "main_nb__experimental"},
+    {"id": "fi", "name": "Finnish", "nativeName": "Suomi", "floris": "fi-FI", "wordlist": "main_fi__experimental"},
+    {"id": "cs", "name": "Czech", "nativeName": "Čeština", "floris": "cs", "wordlist": "main_cs__experimental"},
+    {"id": "ru", "name": "Russian", "nativeName": "Русский", "floris": "ru", "wordlist": "main_ru__experimental"},
+    {"id": "uk", "name": "Ukrainian", "nativeName": "Українська", "floris": "uk", "wordlist": "main_uk__experimental"},
+    {"id": "tr", "name": "Turkish", "nativeName": "Türkçe", "floris": "tr", "wordlist": "main_tr__experimental"}
+  ]
+}

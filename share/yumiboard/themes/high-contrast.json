@@ -1,0 +1,55 @@
+{
+  "id": "high-contrast",
+  "name": "High Contrast",
+  "author": "YumiBoard",
+  "dark": true,
+  "background": {
+    "color": "#000000",
+    "image": "",
+    "imageOpacity": 1
+  },
+  "key": {
+    "color": "#000000",
+    "pressed": "#FFFF00",
+    "text": "#FFFF00",
+    "hint": "#FFFFFF",
+    "border": "#FFFFFF",
+    "borderWidth": 2,
+    "radius": 3,
+    "shadow": "#00000000",
+    "shadowSize": 0,
+    "gapH": 5,
+    "gapV": 7
+  },
+  "special": {
+    "color": "#000000",
+    "pressed": "#FFFFFF",
+    "text": "#FFFFFF"
+  },
+  "accent": {
+    "color": "#FFFF00",
+    "pressed": "#FFFFFF",
+    "text": "#000000"
+  },
+  "font": {
+    "family": "Ubuntu",
+    "scale": 0.48,
+    "bold": true
+  },
+  "popup": {
+    "color": "#000000",
+    "text": "#FFFF00",
+    "selected": "#FFFF00",
+    "selectedText": "#000000"
+  },
+  "suggestions": {
+    "background": "#000000",
+    "text": "#FFFFFF",
+    "highlight": "#FFFF00",
+    "divider": "#FFFFFF"
+  },
+  "trail": {
+    "color": "#00FFFF",
+    "width": 7
+  }
+}

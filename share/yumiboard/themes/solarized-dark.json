@@ -1,0 +1,55 @@
+{
+  "id": "solarized-dark",
+  "name": "Solarized Dark",
+  "author": "YumiBoard",
+  "dark": true,
+  "background": {
+    "color": "#002B36",
+    "image": "",
+    "imageOpacity": 1
+  },
+  "key": {
+    "color": "#073642",
+    "pressed": "#0D4F5F",
+    "text": "#EEE8D5",
+    "hint": "#839496",
+    "border": "#00000000",
+    "borderWidth": 0,
+    "radius": 4,
+    "shadow": "#40000000",
+    "shadowSize": 1,
+    "gapH": 5,
+    "gapV": 8
+  },
+  "special": {
+    "color": "#05303B",
+    "pressed": "#0A4554",
+    "text": "#93A1A1"
+  },
+  "accent": {
+    "color": "#268BD2",
+    "pressed": "#1C6CA6",
+    "text": "#FDF6E3"
+  },
+  "font": {
+    "family": "Ubuntu",
+    "scale": 0.42,
+    "bold": false
+  },
+  "popup": {
+    "color": "#0A4554",
+    "text": "#EEE8D5",
+    "selected": "#B58900",
+    "selectedText": "#002B36"
+  },
+  "suggestions": {
+    "background": "#002B36",
+    "text": "#93A1A1",
+    "highlight": "#B58900",
+    "divider": "#073642"
+  },
+  "trail": {
+    "color": "#B58900",
+    "width": 6
+  }
+}

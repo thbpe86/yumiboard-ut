@@ -1,0 +1,12 @@
+# Desktop build/test environment matching Ubuntu Touch 24.04 (Qt 5.15, maliit 2.x).
+FROM docker.io/library/ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3 \
+      build-essential cmake ninja-build pkg-config python3 \
+      qtbase5-dev qtbase5-private-dev qtdeclarative5-dev qtdeclarative5-private-dev \
+      maliit-framework dbus-x11 x11-utils qmlscene imagemagick xdotool \
+      qtmultimedia5-dev qml-module-qtquick2 qml-module-qtquick-window2 \
+      qml-module-qtquick-controls2 qml-module-qtquick-layouts \
+      maliit-framework-dev xvfb xauth libgl1-mesa-dri \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src

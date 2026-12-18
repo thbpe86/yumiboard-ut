@@ -1,0 +1,55 @@
+{
+  "id": "ocean",
+  "name": "Ocean",
+  "author": "YumiBoard",
+  "dark": true,
+  "background": {
+    "color": "#0B2E40",
+    "image": "",
+    "imageOpacity": 1
+  },
+  "key": {
+    "color": "#134B66",
+    "pressed": "#1E6A8C",
+    "text": "#E6F7FF",
+    "hint": "#7FB8D1",
+    "border": "#00000000",
+    "borderWidth": 0,
+    "radius": 9,
+    "shadow": "#55000000",
+    "shadowSize": 1.5,
+    "gapH": 5,
+    "gapV": 8
+  },
+  "special": {
+    "color": "#0F3D54",
+    "pressed": "#1A5878",
+    "text": "#BFE6F5"
+  },
+  "accent": {
+    "color": "#1FB5C9",
+    "pressed": "#168A99",
+    "text": "#03222E"
+  },
+  "font": {
+    "family": "Ubuntu",
+    "scale": 0.42,
+    "bold": false
+  },
+  "popup": {
+    "color": "#1A5878",
+    "text": "#E6F7FF",
+    "selected": "#1FB5C9",
+    "selectedText": "#03222E"
+  },
+  "suggestions": {
+    "background": "#0B2E40",
+    "text": "#CFEFFA",
+    "highlight": "#5FE3F0",
+    "divider": "#1A4A60"
+  },
+  "trail": {
+    "color": "#5FE3F0",
+    "width": 6
+  }
+}

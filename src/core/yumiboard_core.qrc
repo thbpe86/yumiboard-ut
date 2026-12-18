@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/yumiboard">
+        <file alias="symbols.json">../../share/yumiboard/layouts/symbols.json</file>
+        <file alias="qwerty.json">../../share/yumiboard/packs/en_US/layouts/qwerty.json</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,7 @@
+# Cross-compiler for Ubuntu Touch 24.04 (arm64), based on Clickable's image,
+# which is built from the same Ubuntu/UBports packages the phone runs.
+FROM docker.io/clickable/amd64-ut24.04-1.x-arm64
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      maliit-framework-dev:arm64 qtbase5-private-dev:arm64 \
+      qtdeclarative5-private-dev:arm64 qtmultimedia5-dev:arm64 ninja-build \
+    && rm -rf /var/lib/apt/lists/*

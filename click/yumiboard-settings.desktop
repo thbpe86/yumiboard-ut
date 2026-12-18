@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=YumiBoard
+Comment=Keyboard settings, languages and themes
+Exec=bin/yumiboard-settings
+Icon=icon.svg
+Terminal=false
+Type=Application
+X-Lomiri-Touch=true
+X-Ubuntu-Touch=true

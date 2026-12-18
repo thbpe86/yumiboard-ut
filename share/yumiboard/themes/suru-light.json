@@ -1,0 +1,55 @@
+{
+  "id": "suru-light",
+  "name": "Suru Light",
+  "author": "YumiBoard",
+  "dark": false,
+  "background": {
+    "color": "#E6E6E6",
+    "image": "",
+    "imageOpacity": 1
+  },
+  "key": {
+    "color": "#FFFFFF",
+    "pressed": "#CDCDCD",
+    "text": "#111111",
+    "hint": "#8A8A8A",
+    "border": "#00000000",
+    "borderWidth": 0,
+    "radius": 5,
+    "shadow": "#40000000",
+    "shadowSize": 1,
+    "gapH": 5,
+    "gapV": 8
+  },
+  "special": {
+    "color": "#C9C9C9",
+    "pressed": "#ADADAD",
+    "text": "#111111"
+  },
+  "accent": {
+    "color": "#E95420",
+    "pressed": "#C2410F",
+    "text": "#FFFFFF"
+  },
+  "font": {
+    "family": "Ubuntu",
+    "scale": 0.42,
+    "bold": false
+  },
+  "popup": {
+    "color": "#FFFFFF",
+    "text": "#111111",
+    "selected": "#E95420",
+    "selectedText": "#FFFFFF"
+  },
+  "suggestions": {
+    "background": "#E6E6E6",
+    "text": "#333333",
+    "highlight": "#E95420",
+    "divider": "#C4C4C4"
+  },
+  "trail": {
+    "color": "#E95420",
+    "width": 6
+  }
+}
