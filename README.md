@@ -6,14 +6,39 @@ A fast on-screen keyboard for Ubuntu Touch 24.04, with swipe typing, word sugges
 
 ### 1. Install the app
 
-Install **YumiBoard** from the [OpenStore](https://open-store.io/app/yumiboard.thbpe86).
+YumiBoard isn't in the OpenStore yet, so install the `.click` file by hand. Download the latest `yumiboard.thbpe86_<version>_arm64.click` from the [releases page](https://github.com/thbpe86/yumiboard-ut/releases/latest), then use one of these ways.
 
-To install a downloaded `.click` file instead, copy it to the phone and run this in the Terminal app:
+**On the phone, with the Terminal app**
 
-```sh
-gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click \
-  --method com.lomiri.click.Install /home/phablet/Downloads/<file>.click
-```
+1. Open the releases page in the browser on your phone and download the `.click` file. It's saved in your **Downloads** folder.
+2. Open the **Terminal** app and run:
+
+   ```sh
+   F=$(ls -t ~/Downloads/yumiboard*.click | head -1)
+   gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click \
+     --method com.lomiri.click.Install "$F"
+   ```
+
+   This installs the newest YumiBoard file in Downloads. The app appears in the app drawer after a few seconds.
+
+**From a computer, over USB (adb)**
+
+1. On the phone, turn on developer mode (**System Settings → About → Developer mode**), connect the USB cable and unlock the phone.
+2. On the computer, with `adb` installed (Android platform tools), run:
+
+   ```sh
+   adb push yumiboard.thbpe86_<version>_arm64.click /home/phablet/Downloads/
+   adb shell gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click \
+     --method com.lomiri.click.Install /home/phablet/Downloads/yumiboard.thbpe86_<version>_arm64.click
+   ```
+
+**From a computer, over Wi-Fi (SSH)**
+
+If you've set up SSH on the phone, copy the file with `scp` and run the same `gdbus` command as above with `ssh phablet@<phone address>`.
+
+**Updating**
+
+Install the newer `.click` the same way; your settings are kept. Then open the YumiBoard app once, so the keyboard reloads with the new version.
 
 ### 2. Set it up
 
