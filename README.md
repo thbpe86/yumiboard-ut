@@ -95,6 +95,13 @@ English and Danish are built in. To add more, open **Languages → Download more
 
 With more than one language enabled, a globe key appears. Tap it to switch to the next language.
 
+### Convergence and physical keyboards
+
+- **Docked to a monitor:** the phone becomes a touchpad, and the keyboard (including the PIN keypad) appears on the phone, not on the monitor. Apps on the monitor keep their full size. If the keyboard doesn't appear on the phone, tap the keyboard button on the touchpad screen; it's red when the keyboard is switched off there.
+- **With a physical keyboard:** the on-screen keyboard stays hidden while a keyboard is connected.
+- **If the keyboard also shows on the monitor, stretched, or shows despite a physical keyboard:** turn off **System Settings → Language & Text → Enable on-screen keyboard**. This switch only appears while a physical keyboard is connected. Tapping the keyboard icon next to the lock screen's PIN field turns it back on.
+- **On large screens and in landscape,** number and PIN fields get a compact keypad that floats in the middle instead of stretching across the screen.
+
 ## Settings
 
 All settings apply immediately, and the preview at the bottom of each page shows the result.
