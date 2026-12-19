@@ -1,4 +1,5 @@
 #include "keyboarditem.h"
+#include "settings.h"
 #include "keyboard/keyboardcontroller.h"
 #include "materials.h"
 
@@ -169,11 +170,43 @@ void KeyboardItem::setDemo(bool on)
     if (on == m_demo)
         return;
     m_demo = on;
-    if (on && !m_ownController) {
-        m_ownController = new KeyboardController(nullptr, nullptr, this, false);
-        setController(m_ownController);
-    }
+    if (on && isComponentComplete())
+        createDemoController();
     Q_EMIT demoChanged();
+}
+
+QObject *KeyboardItem::settings() const
+{
+    return m_demoSettings.data();
+}
+
+void KeyboardItem::setSettings(QObject *s)
+{
+    Settings *settings = qobject_cast<Settings *>(s);
+    if (settings == m_demoSettings)
+        return;
+    m_demoSettings = settings;
+    if (m_demo && isComponentComplete())
+        createDemoController();
+    Q_EMIT settingsChanged();
+}
+
+void KeyboardItem::componentComplete()
+{
+    QQuickItem::componentComplete();
+    // Created here, once demo and settings are both known (QML sets
+    // properties in no particular order).
+    if (m_demo && !m_ownController)
+        createDemoController();
+}
+
+void KeyboardItem::createDemoController()
+{
+    KeyboardController *old = m_ownController;
+    m_ownController = new KeyboardController(m_demoSettings, nullptr, this, false);
+    m_ownController->setPreview(true);
+    setController(m_ownController);
+    delete old;
 }
 
 void KeyboardItem::setThemeValues(const QVariantMap &v)
@@ -199,7 +232,10 @@ void KeyboardItem::setThemeDark(bool d)
     if (d == m_themeDark)
         return;
     m_themeDark = d;
-    Q_EMIT themeValuesChanged();
+    if (!m_themeValues.isEmpty())
+        setThemeValues(m_themeValues); // re-apply with the new flag
+    else
+        Q_EMIT themeValuesChanged();
 }
 
 // ---------------------------------------------------------------------------

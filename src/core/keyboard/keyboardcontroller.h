@@ -58,6 +58,11 @@ public:
     void setSink(TextSink *sink) { m_sink = sink; }
     void setFeedback(Feedback *f);
 
+    // Settings-app preview: no text field, so the suggestion bar shows sample
+    // words (following the suggestion settings) instead of predictions.
+    void setPreview(bool on);
+    bool preview() const { return m_preview; }
+
     // ---- state read by KeyboardItem ---------------------------------------
     const Layer &layer() const { return m_layer; }
     Shift shift() const { return m_shift; }
@@ -136,6 +141,7 @@ private:
     void handleSeparator(const QString &sep);
     void requestPredictions();
     void clearSuggestions();
+    void showPreviewSuggestions();
     void showSwipeSuggestions(const QVector<SwipeCandidate> &c, bool preview);
     QString previousWord() const;
     QString textBeforeCursor(int max = 64) const;
@@ -150,6 +156,7 @@ private:
 
     Settings *m_settings = nullptr;
     bool m_ownsSettings = false;
+    bool m_preview = false;
     ThemeStore *m_themes = nullptr;
     EngineHost *m_engine = nullptr;
     Feedback *m_feedback = nullptr;

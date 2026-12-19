@@ -37,17 +37,6 @@ bool isWordText(const QString &s, bool composing)
     return false;
 }
 
-// Lomiri stores the UI toolkit theme in an ini file; "SuruDark" = dark mode.
-bool systemPrefersDark()
-{
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                         + QStringLiteral("/lomiri-ui-toolkit/theme.ini");
-    if (!QFileInfo::exists(path))
-        return false;
-    QSettings s(path, QSettings::IniFormat);
-    return s.value(QStringLiteral("theme")).toString().contains(QLatin1String("Dark"));
-}
-
 } // namespace
 
 KeyboardController::KeyboardController(Settings *settings, ThemeStore *themes, QObject *parent, bool withEngine)
@@ -119,9 +108,42 @@ void KeyboardController::onSettingChanged(const QString &key)
     } else if (key == SettingKey::Sound || key == SettingKey::Haptics) {
         setFeedback(m_feedback);
     } else if (key.startsWith(QLatin1String("typing/"))) {
-        clearSuggestions();
+        clearSuggestions(); // in preview mode: refreshes the sample words
         rebuildLayer();
     }
+}
+
+void KeyboardController::setPreview(bool on)
+{
+    if (on == m_preview)
+        return;
+    m_preview = on;
+    clearSuggestions(); // in preview mode: the sample words
+    rebuildLayer(); // the suggestion bar may appear or disappear
+}
+
+void KeyboardController::showPreviewSuggestions()
+{
+    QVector<SuggestionItem> items;
+    if (!m_settings->boolValue(SettingKey::Suggestions)) {
+        if (!m_suggestions.isEmpty()) {
+            m_suggestions.clear();
+            Q_EMIT suggestionsChanged();
+        }
+        return;
+    }
+    static const char *const words[] = {"the", "and", "you", "with", "for"};
+    const int count = qBound(1, m_settings->intValue(SettingKey::SuggestionCount), 5);
+    for (int i = 0; i < count; ++i) {
+        const QString w = QString::fromLatin1(words[i]);
+        items.append({w, w, false});
+    }
+    // The auto-correct pick is shown in bold, in the middle when there are 3.
+    if (m_settings->intValue(SettingKey::Autocorrect) > 0)
+        items[count >= 3 ? 1 : 0].highlight = true;
+    m_suggestions = items;
+    m_suggestionsAreSwipe = false;
+    Q_EMIT suggestionsChanged();
 }
 
 void KeyboardController::setThemeOverride(const Theme &t)
@@ -148,7 +170,7 @@ void KeyboardController::loadTheme()
     if (m_themeOverride)
         return;
     QString id = m_settings->stringValue(SettingKey::Theme);
-    if (m_settings->boolValue(SettingKey::FollowSystemTheme) && systemPrefersDark())
+    if (m_settings->boolValue(SettingKey::FollowSystemTheme) && ThemeStore::systemPrefersDark())
         id = m_settings->stringValue(SettingKey::DarkTheme);
     m_theme = m_themes->theme(id);
     Q_EMIT themeChanged();
@@ -327,6 +349,12 @@ int KeyboardController::longPressMs() const
 
 bool KeyboardController::suggestionBarVisible() const
 {
+    // Off means off, also while swiping: a swiped word is still committed,
+    // only the alternatives are not offered.
+    if (!m_settings->boolValue(SettingKey::Suggestions))
+        return false;
+    if (m_preview)
+        return true;
     return predictionActive() || swipeEnabled();
 }
 
@@ -773,6 +801,10 @@ void KeyboardController::moveCursor(int steps)
 
 void KeyboardController::clearSuggestions()
 {
+    if (m_preview) {
+        showPreviewSuggestions();
+        return;
+    }
     if (m_suggestions.isEmpty())
         return;
     m_suggestions.clear();

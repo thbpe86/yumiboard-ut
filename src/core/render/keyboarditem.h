@@ -11,6 +11,7 @@
 #include <QVariantMap>
 
 class KeyboardController;
+class Settings;
 
 // The whole keyboard as a single scene-graph item.
 //
@@ -29,6 +30,9 @@ class KeyboardItem : public QQuickItem
     Q_PROPERTY(bool demo READ demo WRITE setDemo NOTIFY demoChanged)
     Q_PROPERTY(QVariantMap themeValues READ themeValues WRITE setThemeValues NOTIFY themeValuesChanged)
     Q_PROPERTY(bool themeDark READ themeDark WRITE setThemeDark NOTIFY themeValuesChanged)
+    // Demo mode: the settings to follow (the settings app's own instance, so
+    // every change shows immediately). Unset: built-in defaults.
+    Q_PROPERTY(QObject *settings READ settings WRITE setSettings NOTIFY settingsChanged)
 
 public:
     explicit KeyboardItem(QQuickItem *parent = nullptr);
@@ -45,6 +49,8 @@ public:
     void setThemeValues(const QVariantMap &v);
     bool themeDark() const { return m_themeDark; }
     void setThemeDark(bool d);
+    QObject *settings() const;
+    void setSettings(QObject *s);
 
     QRectF keyAreaRect() const;
     QRectF suggestionBarRect() const;
@@ -53,9 +59,11 @@ Q_SIGNALS:
     void controllerChanged();
     void demoChanged();
     void themeValuesChanged();
+    void settingsChanged();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
+    void componentComplete() override;
     void updatePolish() override;
     void geometryChanged(const QRectF &newGeometry, const QRectF &oldGeometry) override;
     void itemChange(ItemChange change, const ItemChangeData &value) override;
@@ -141,6 +149,7 @@ private:
         qreal icon = 16;
     };
     void computeFonts();
+    void createDemoController();
     QString labelKey(const Key &k, bool shifted) const;
     Icon iconFor(const Key &k) const;
     bool hasIcon(const Key &k) const;
@@ -148,6 +157,7 @@ private:
     QPointer<KeyboardController> m_controller;
     KeyboardController *m_ownController = nullptr;
     bool m_demo = false;
+    QPointer<Settings> m_demoSettings;
     QVariantMap m_themeValues;
     bool m_themeDark = false;
 

@@ -38,12 +38,16 @@ public:
     Q_INVOKABLE QString exportTheme(const QString &id, const QString &path) const;
     Q_INVOKABLE QString importTheme(const QString &pathOrUrl);
     Q_INVOKABLE QString uniqueId(const QString &name) const;
+    // Lomiri's dark mode (~/.config/lomiri-ui-toolkit/theme.ini). A watching
+    // store emits changed() when it flips, so the keyboard follows live.
+    Q_INVOKABLE static bool systemPrefersDark();
 
 Q_SIGNALS:
     void changed();
 
 private:
     void bump();
+    static QString systemThemeFile();
 
     QFileSystemWatcher *m_watcher = nullptr;
     int m_revision = 0;

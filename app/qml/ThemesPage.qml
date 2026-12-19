@@ -12,6 +12,14 @@ SettingsPage {
     readonly property string currentId: { kbdSettings.revision; return kbdSettings.get("theme/id") }
     readonly property string darkId: { kbdSettings.revision; return kbdSettings.get("theme/darkId") }
     readonly property bool followSystem: { kbdSettings.revision; return kbdSettings.get("theme/followSystem") === true }
+    // The preview shows the theme picked last on this page (with "follow the
+    // system", picking a light theme while the system is dark would otherwise
+    // change nothing visible). Empty: what the keyboard uses right now.
+    property string previewId: ""
+    function pick(key, id) {
+        kbdSettings.set(key, id)
+        previewId = id
+    }
 
     function edit(id) {
         // Built-in themes are edited as a copy.
@@ -36,8 +44,15 @@ SettingsPage {
                 for (var i = 0; i < page.themes.length; ++i) if (page.themes[i].id === page.darkId) return i
                 return -1
             }
-            onActivated: kbdSettings.set("theme/darkId", page.themes[index].id)
+            onActivated: page.pick("theme/darkId", page.themes[index].id)
         }
+    }
+
+    InfoLabel {
+        visible: page.followSystem
+        text: { themeStore.revision; return themeStore.systemPrefersDark()
+              ? qsTr("The system is in dark mode, so the keyboard uses the dark theme above.")
+              : qsTr("The system is in light mode, so the keyboard uses the light theme below.") }
     }
 
     SectionHeader { text: page.followSystem ? qsTr("Light theme") : qsTr("Theme") }
@@ -58,7 +73,7 @@ SettingsPage {
                     selected: modelData.id === page.currentId
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: kbdSettings.set("theme/id", modelData.id)
+                        onClicked: page.pick("theme/id", modelData.id)
                         onPressAndHold: menu.popup()
                     }
                 }
@@ -95,6 +110,7 @@ SettingsPage {
                         onTriggered: {
                             if (page.currentId === modelData.id) kbdSettings.reset("theme/id")
                             if (page.darkId === modelData.id) kbdSettings.reset("theme/darkId")
+                            if (page.previewId === modelData.id) page.previewId = ""
                             themeStore.remove(modelData.id)
                         }
                     }
@@ -160,5 +176,8 @@ SettingsPage {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Math.min(implicitHeight, page.height * 0.4)
+        // Re-read after edits (themeStore.revision) so a changed theme shows.
+        themeValues: { themeStore.revision; return page.previewId.length > 0 ? themeStore.values(page.previewId) : ({}) }
+        themeDark: { themeStore.revision; return page.previewId.length > 0 && themeStore.info(page.previewId).dark === true }
     }
 }

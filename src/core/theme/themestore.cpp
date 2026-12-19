@@ -4,6 +4,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QJsonDocument>
 #include <QUrl>
 
@@ -14,7 +16,25 @@ ThemeStore::ThemeStore(QObject *parent, bool watch)
         m_watcher = new QFileSystemWatcher(this);
         m_watcher->addPath(Paths::userThemesDir());
         connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, &ThemeStore::bump);
+        const QString sys = QFileInfo(systemThemeFile()).absolutePath();
+        if (QFileInfo::exists(sys))
+            m_watcher->addPath(sys); // the file is replaced on change: watch its folder
     }
+}
+
+QString ThemeStore::systemThemeFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+           + QStringLiteral("/lomiri-ui-toolkit/theme.ini");
+}
+
+bool ThemeStore::systemPrefersDark()
+{
+    const QString path = systemThemeFile();
+    if (!QFileInfo::exists(path))
+        return false;
+    QSettings s(path, QSettings::IniFormat);
+    return s.value(QStringLiteral("theme")).toString().contains(QLatin1String("Dark"));
 }
 
 void ThemeStore::bump()

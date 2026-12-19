@@ -256,6 +256,43 @@ private Q_SLOTS:
         QCOMPARE(m_settings->realValue(SettingKey::WidthPortrait), 0.4);
         QCOMPARE(m_c->keyboardSize(), QSizeF(160, 600));
     }
+
+    // "Suggestion bar" off hides the bar even while swipe typing is on.
+    void suggestionBarFollowsSetting()
+    {
+        QVERIFY(m_c->swipeEnabled());
+        QVERIFY(m_c->suggestionBarVisible());
+        m_settings->set(SettingKey::Suggestions, false);
+        QVERIFY(m_c->swipeEnabled());
+        QVERIFY(!m_c->suggestionBarVisible());
+        m_settings->set(SettingKey::Suggestions, true);
+        QVERIFY(m_c->suggestionBarVisible());
+    }
+
+    // The settings app's preview shares the app's Settings and follows every
+    // change: suggestion bar, suggestion count, autocorrect and keys.
+    void previewFollowsSharedSettings()
+    {
+        KeyboardController preview(m_settings, nullptr, nullptr, false);
+        preview.setPreview(true);
+        preview.setKeyArea(QRectF(0, 0, 400, 260));
+        QVERIFY(preview.suggestionBarVisible());
+        QCOMPARE(preview.suggestions().size(), 3);
+        QVERIFY(preview.suggestions()[1].highlight);
+
+        m_settings->set(SettingKey::SuggestionCount, 5);
+        QCOMPARE(preview.suggestions().size(), 5);
+        m_settings->set(SettingKey::Autocorrect, 0);
+        for (const SuggestionItem &s : preview.suggestions())
+            QVERIFY(!s.highlight);
+        m_settings->set(SettingKey::Suggestions, false);
+        QVERIFY(!preview.suggestionBarVisible());
+        QVERIFY(preview.suggestions().isEmpty());
+
+        const int rows = preview.layer().rows.size();
+        m_settings->set(SettingKey::NumberRow, false);
+        QCOMPARE(preview.layer().rows.size(), rows - 1);
+    }
 };
 
 QTEST_MAIN(TestController)
