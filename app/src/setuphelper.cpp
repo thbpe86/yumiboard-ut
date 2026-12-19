@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QSettings>
@@ -41,6 +42,17 @@ SetupHelper::SetupHelper(Settings *settings, QObject *parent)
     : QObject(parent)
     , m_settings(settings)
 {
+    // Keep maliit's list of our languages in step with YumiBoard's, so maliit
+    // accepts the active one ("... is not enabled" otherwise). maliit reads it
+    // at its next start; no restart is forced for this.
+    connect(m_settings, &Settings::valueChanged, this, [this](const QString &key) {
+        if ((key == SettingKey::Languages || key == SettingKey::ActiveLanguage) && active())
+            writeMaliitConfig();
+    });
+    connect(this, &SetupHelper::finished, this, [this](bool ok) {
+        if (ok)
+            reloadIfStale();
+    });
 }
 
 QString SetupHelper::pluginDir() const
@@ -167,23 +179,83 @@ bool SetupHelper::activate()
         m_settings->set(SettingKey::PreviousMaliitActive, current);
         m_settings->set(SettingKey::PreviousMaliitEnabled, s.value(EnabledKey).toStringList());
     }
+    const bool ok = writeMaliitConfig();
+    restartMaliit();
+    Q_EMIT stateChanged();
+    return ok;
+}
+
+bool SetupHelper::writeMaliitConfig(bool *changed)
+{
+    if (changed)
+        *changed = false;
+    QSettings s(QSettings::NativeFormat, QSettings::UserScope, QLatin1String(MaliitOrg), QLatin1String(MaliitApp));
     QStringList enabled;
     for (const QString &lang : m_settings->languages())
         enabled << pluginFileName() + QLatin1Char(':') + lang;
     // Keep the previously enabled keyboards available after ours.
     for (const QString &e : m_settings->get(SettingKey::PreviousMaliitEnabled).toStringList()) {
-        if (!e.startsWith(pluginFileName()) && !enabled.contains(e))
+        if (!e.trimmed().isEmpty() && !e.startsWith(pluginFileName()) && !enabled.contains(e))
             enabled << e;
     }
     QString lang = m_settings->stringValue(SettingKey::ActiveLanguage);
     if (!m_settings->languages().contains(lang))
         lang = m_settings->languages().first();
+    const QString active = pluginFileName() + QLatin1Char(':') + lang;
+    if (s.value(EnabledKey).toStringList() == enabled && s.value(ActiveKey).toString() == active)
+        return true;
+    if (changed)
+        *changed = true;
     s.setValue(EnabledKey, enabled);
-    s.setValue(ActiveKey, pluginFileName() + QLatin1Char(':') + lang);
+    s.setValue(ActiveKey, active);
     s.sync();
+    return s.status() == QSettings::NoError;
+}
+
+QString SetupHelper::loadedPluginPath() const
+{
+    QProcess p;
+    p.start(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("show"), QStringLiteral("-p"),
+                                          QStringLiteral("MainPID"), QStringLiteral("--value"),
+                                          QStringLiteral("maliit-server.service")});
+    if (!p.waitForFinished(3000))
+        return QString();
+    const int pid = QString::fromLatin1(p.readAllStandardOutput()).trimmed().toInt();
+    if (pid <= 0)
+        return QString();
+    QFile maps(QStringLiteral("/proc/%1/maps").arg(pid));
+    if (!maps.open(QIODevice::ReadOnly))
+        return QString();
+    // /proc files report size 0, so atEnd() is true at once: read it whole.
+    const QByteArray all = maps.readAll();
+    const QByteArray name = pluginFileName().toLatin1();
+    for (const QByteArray &raw : all.split('\n')) {
+        const QByteArray line = raw.trimmed();
+        const int slash = line.indexOf('/');
+        if (slash >= 0 && line.contains(name))
+            return QString::fromLocal8Bit(line.mid(slash)); // may end in " (deleted)"
+    }
+    return QString();
+}
+
+bool SetupHelper::reloadIfStale()
+{
+    if (!active() || !linked())
+        return false;
+    // maliit's language list may predate a language change (or an older
+    // version that did not keep it in step).
+    bool configChanged = false;
+    writeMaliitConfig(&configChanged);
+    const QString loaded = loadedPluginPath();
+    if (loaded.isEmpty())
+        return false; // not running, or no plugin of ours loaded yet
+    const QString linkedTo = QFileInfo(pluginDir() + QLatin1Char('/') + pluginFileName()).canonicalFilePath();
+    const bool stale = loaded.endsWith(QLatin1String(" (deleted)")) || QFileInfo(loaded).canonicalFilePath() != linkedTo;
+    if (!stale && !configChanged)
+        return false;
     restartMaliit();
     Q_EMIT stateChanged();
-    return s.status() == QSettings::NoError;
+    return true;
 }
 
 bool SetupHelper::deactivate()

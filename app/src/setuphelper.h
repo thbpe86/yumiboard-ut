@@ -49,6 +49,11 @@ public:
     Q_INVOKABLE bool activate();
     Q_INVOKABLE bool deactivate();
     Q_INVOKABLE void refresh();
+    // Restarts maliit-server when it still runs a plugin other than the one
+    // the system link points to now (after an app update, or after Install
+    // moved the link from another YumiBoard package), or when maliit's list
+    // of our languages had to be corrected. Returns true if it restarted.
+    Q_INVOKABLE bool reloadIfStale();
 
 Q_SIGNALS:
     void stateChanged();
@@ -59,6 +64,8 @@ Q_SIGNALS:
 private:
     void runPrivileged(const QString &action, const QString &password);
     void restartMaliit();
+    bool writeMaliitConfig(bool *changed = nullptr);
+    QString loadedPluginPath() const;
     QString scriptPath() const;
 
     Settings *m_settings;

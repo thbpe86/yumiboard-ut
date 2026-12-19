@@ -93,6 +93,9 @@ int main(int argc, char **argv)
     ThemeStore themes(nullptr, true);
     PackManager packs(&settings);
     SetupHelper setup(&settings);
+    // After an app update maliit-server still runs the old plugin until it
+    // restarts; opening the app reloads it.
+    QTimer::singleShot(500, &setup, [&setup] { setup.reloadIfStale(); });
 
     qmlRegisterType<KeyboardItem>("YumiBoard", 1, 0, "KeyboardItem");
     qmlRegisterUncreatableType<KeyboardController>("YumiBoard", 1, 0, "KeyboardController",
