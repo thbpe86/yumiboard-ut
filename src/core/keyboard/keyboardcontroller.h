@@ -143,7 +143,11 @@ private:
     void rebuildLayer();
     void setLayerId(LayerId id);
     void setShift(Shift s);
-    void updateAutoCaps();
+    // onlyOnChange: for maliit's repeated editor updates. Re-evaluate only
+    // when the text before the cursor changed, so a Shift the user just
+    // pressed (or released) is not overridden.
+    void updateAutoCaps(bool onlyOnChange = false);
+    QString autoCapsContext() const;
     void commitComposing(bool applyAutocorrect, const QString &separator);
     void insertText(const QString &text);
     void handleSeparator(const QString &sep);
@@ -195,6 +199,7 @@ private:
 
     // composing / commit bookkeeping
     QString m_composing;
+    QString m_autoCapsContext;     // text before the cursor at the last auto-caps decision
     QString m_lastWord;            // last finished word (context when surrounding text is unavailable)
     struct Undo { QString original, replacement, separator; bool valid = false; } m_undo;
     QString m_autocorrect;         // pending replacement for m_composing

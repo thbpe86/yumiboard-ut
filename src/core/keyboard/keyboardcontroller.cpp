@@ -482,7 +482,7 @@ void KeyboardController::setEditorState(const EditorState &s)
     // layer would cancel keys still held (backspace repeat, rollover typing),
     // so only do it when something that shapes the layer changed.
     if (s == m_editor) {
-        updateAutoCaps();
+        updateAutoCaps(true);
         return;
     }
     const bool typeChanged = s.contentType != m_editor.contentType;
@@ -517,7 +517,7 @@ void KeyboardController::finishComposing()
 void KeyboardController::editorTextChanged()
 {
     if (m_composing.isEmpty())
-        updateAutoCaps();
+        updateAutoCaps(true);
 }
 
 QString KeyboardController::textBeforeCursor(int max) const
@@ -544,8 +544,23 @@ QString KeyboardController::previousWord() const
     return m.hasMatch() ? m.captured(1) : QString();
 }
 
-void KeyboardController::updateAutoCaps()
+QString KeyboardController::autoCapsContext() const
 {
+    QString text;
+    int cursor = 0;
+    if (m_sink && m_sink->surroundingText(&text, &cursor)) {
+        cursor = qBound(0, cursor, text.size());
+        return QString::number(cursor) + QLatin1Char('|') + text.mid(qMax(0, cursor - 16), qMin(cursor, 16));
+    }
+    return QStringLiteral("w|") + m_lastWord;
+}
+
+void KeyboardController::updateAutoCaps(bool onlyOnChange)
+{
+    const QString context = autoCapsContext();
+    if (onlyOnChange && context == m_autoCapsContext)
+        return;
+    m_autoCapsContext = context;
     if (m_shift == Shift::Locked || m_layerId != LayerId::Letters)
         return;
     if (!autoCapsActive() || !m_composing.isEmpty()) {

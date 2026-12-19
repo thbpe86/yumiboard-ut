@@ -214,6 +214,32 @@ private Q_SLOTS:
         QCOMPARE(spy.count(), 1);
     }
 
+    // maliit re-sends an unchanged editor state after many events; that must
+    // not undo a Shift the user just pressed (or released).
+    void manualShiftSurvivesEditorUpdates()
+    {
+        type(QStringLiteral("hello "));
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Off); // mid-sentence
+        m_c->keyActivated(*key(KeyAction::Shift));
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Once);
+        m_c->setEditorState(EditorState());
+        m_c->editorTextChanged();
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Once);
+        type(QStringLiteral("w"));
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Off);
+        m_c->finishComposing();
+        QCOMPARE(m_field.text, QStringLiteral("Hello W"));
+
+        // At a sentence start auto-caps turns Shift on; turning it off sticks.
+        type(QStringLiteral(". "));
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Once);
+        QTest::qWait(400); // not a double tap
+        m_c->keyActivated(*key(KeyAction::Shift));
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Off);
+        m_c->setEditorState(EditorState());
+        QCOMPARE(m_c->shift(), KeyboardController::Shift::Off);
+    }
+
     void numberFieldsUseNumberPad()
     {
         m_c->setScreen(QSize(1080, 2290), false);
