@@ -1,6 +1,7 @@
 add_library(yumiboard-plugin MODULE
     plugin.cpp plugin.h
     inputmethod.cpp inputmethod.h
+    lomiriosksettings.cpp lomiriosksettings.h
 )
 set_target_properties(yumiboard-plugin PROPERTIES OUTPUT_NAME "yumiboard-plugin")
 target_link_libraries(yumiboard-plugin PRIVATE yumiboard-core Maliit::Plugins ${CMAKE_DL_LIBS})

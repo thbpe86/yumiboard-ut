@@ -228,8 +228,28 @@ private Q_SLOTS:
         QCOMPARE(sized.count(), 1);
         QVERIFY(m_c->keyboardSize().height() < letters.height());
         QCOMPARE(m_c->keyboardSize().width(), letters.width());
+        QVERIFY(!m_c->isFloatingPad()); // a phone in portrait: full width
         m_c->setEditorState(EditorState());
         QCOMPARE(m_c->keyboardSize(), letters);
+    }
+
+    // Convergence: on a large screen the number pad floats as a card of
+    // sensible size instead of stretching across the width.
+    void numberPadFloatsOnLargeScreens()
+    {
+        const qreal pxPerMm = 3.78; // 96 dpi monitor
+        m_c->setScreen(QSize(1920, 1080), true, pxPerMm);
+        EditorState s;
+        s.contentType = ContentType::Number;
+        m_c->setEditorState(s);
+        QVERIFY(m_c->isFloatingPad());
+        const QSizeF pad = m_c->keyboardSize();
+        QVERIFY(pad.width() < 1920 * 0.5);
+        // 4 rows of at most 13 mm, plus the card's inset.
+        QVERIFY(pad.height() <= 4 * 13 * pxPerMm + 2 * KeyboardController::floatingInset() + 0.01);
+        QVERIFY(pad.width() > pad.height()); // keys wider than tall
+        m_c->setEditorState(EditorState());
+        QVERIFY(!m_c->isFloatingPad());
     }
 
     void shiftStates()

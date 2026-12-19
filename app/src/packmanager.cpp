@@ -349,6 +349,13 @@ void PackManager::finishInstall()
         return;
     }
     QDir(old).removeRecursively();
+    // Enable a freshly downloaded language right away. Done here rather than
+    // in the page, which may have been closed while the download ran.
+    QStringList langs = m_settings->languages();
+    if (!langs.contains(id)) {
+        langs << id;
+        m_settings->set(SettingKey::Languages, langs);
+    }
     m_progress = 1;
     Q_EMIT progressChanged();
     setBusy(false);

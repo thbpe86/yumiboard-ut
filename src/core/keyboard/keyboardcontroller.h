@@ -107,7 +107,9 @@ public:
     void clearThemeOverride();
     // Resize handle drag, in fractions of the screen (deltas).
     void resizeBy(qreal dHeight, qreal dWidth, bool fromLeft);
-    void setScreen(const QSize &size, bool landscape);
+    // pxPerMm: physical density of the screen (0 = unknown). Caps the number
+    // pad's key height on large screens (convergence, external monitors).
+    void setScreen(const QSize &size, bool landscape, qreal pxPerMm = 0);
     QSize screenSize() const { return m_screen; }
     bool landscape() const { return m_landscape; }
 
@@ -116,6 +118,12 @@ public:
     // Number and phone pads: as tall as their rows need (letter rows + 20%),
     // with keys no wider than the pad needs.
     bool isCompactPad() const;
+    // A number pad that does not need the full width floats as a rounded
+    // card, centred, lifted off the bottom edge by floatingMargin().
+    bool isFloatingPad() const;
+    static qreal floatingMargin();
+    static qreal floatingRadius();
+    static qreal floatingInset(); // keys' distance from the card's edge
     static qreal suggestionBarHeight(qreal keyboardHeight);
     QString alignment() const;
 
@@ -175,6 +183,13 @@ private:
     EditorState m_editor;
     QRectF m_keyArea;
     QSize m_screen{720, 1280};
+    qreal m_pxPerMm = 0;
+    struct PadGeometry {
+        QSizeF size;
+        bool floating = false;
+    };
+    PadGeometry padGeometry() const;
+    QSizeF fullKeyboardSize() const;
     bool m_landscape = false;
     bool m_resizeMode = false;
 

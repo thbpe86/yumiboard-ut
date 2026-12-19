@@ -193,7 +193,10 @@ bool SetupHelper::writeMaliitConfig(bool *changed)
     QStringList enabled;
     for (const QString &lang : m_settings->languages())
         enabled << pluginFileName() + QLatin1Char(':') + lang;
-    // Keep the previously enabled keyboards available after ours.
+    // Keep the previously enabled keyboards after ours. maliit loads every
+    // plugin in its folder anyway (removing them saves nothing), and they are
+    // the fallback when our link is gone (after a system update): without
+    // them the lock screen could end up with no keyboard at all.
     for (const QString &e : m_settings->get(SettingKey::PreviousMaliitEnabled).toStringList()) {
         if (!e.trimmed().isEmpty() && !e.startsWith(pluginFileName()) && !enabled.contains(e))
             enabled << e;

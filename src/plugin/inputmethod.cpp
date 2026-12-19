@@ -1,7 +1,10 @@
 #include "inputmethod.h"
 
+#include <cmath>
+
 #include "feedback.h"
 #include "keyboard/keyboardcontroller.h"
+#include "lomiriosksettings.h"
 #include "render/keyboarditem.h"
 #include "settings.h"
 
@@ -49,6 +52,8 @@ InputMethod::InputMethod(MAbstractInputMethodHost *host)
     }
 
     connect(m_controller, &KeyboardController::sizeChanged, this, &InputMethod::relayout);
+    m_osk = new LomiriOskSettings(this);
+    connect(m_osk, &LomiriOskSettings::changed, this, &InputMethod::relayout);
     m_focusLostTimer.setSingleShot(true);
     m_focusLostTimer.setInterval(150);
     connect(&m_focusLostTimer, &QTimer::timeout, this, [this] {
@@ -135,15 +140,29 @@ void InputMethod::relayout()
     m_container->setTransformOrigin(QQuickItem::Center);
     m_container->setRotation(angle);
 
-    m_controller->setScreen(logical, logical.width() > logical.height());
+    // Physical density, for sensible key sizes on large screens (0 = unknown).
+    // Only trusted when the surface really is on that screen: docked to a
+    // monitor, Lomiri shows the keyboard on the phone (its virtual touchpad)
+    // while Qt may still report the monitor as our screen.
+    const QSizeF mm = screen->physicalSize();
+    const bool onThisScreen = (qAbs(area.width() - sg.width()) <= 1 && area.height() <= sg.height())
+        || (qAbs(area.width() - sg.height()) <= 1 && area.height() <= sg.width() && area.width() > area.height());
+    const qreal pxPerMm = onThisScreen && mm.width() > 0 && mm.height() > 0
+        ? std::hypot(sg.width(), sg.height()) / std::hypot(mm.width(), mm.height())
+        : 0.0;
+    m_controller->setScreen(logical, logical.width() > logical.height(), pxPerMm);
     const QSizeF kb = m_controller->keyboardSize();
     qreal x = (logical.width() - kb.width()) / 2.0;
+    qreal y = logical.height() - kb.height();
     const QString align = m_controller->alignment();
-    if (align == QLatin1String("left"))
+    if (m_controller->isFloatingPad()) {
+        y -= KeyboardController::floatingMargin(); // centred card, off the bottom edge
+    } else if (align == QLatin1String("left")) {
         x = 0;
-    else if (align == QLatin1String("right"))
+    } else if (align == QLatin1String("right")) {
         x = logical.width() - kb.width();
-    m_item->setPosition(QPointF(x, logical.height() - kb.height()));
+    }
+    m_item->setPosition(QPointF(x, y));
     m_item->setSize(kb);
 
     if (m_visible) {
@@ -152,7 +171,11 @@ void InputMethod::relayout()
         if (isMirClient())
             m_window->setMask(QRegion(area));
         inputMethodHost()->setScreenRegion(QRegion(area), m_window);
-        inputMethodHost()->setInputMethodArea(QRegion(area), m_window);
+        // Desktop mode (Lomiri's disable-height): report no height, so apps
+        // keep their size and the keyboard floats over them.
+        const bool noHeight = m_osk->disableHeight();
+        qCDebug(lcPlugin) << "reported area" << (noHeight ? QRect() : area);
+        inputMethodHost()->setInputMethodArea(noHeight ? QRegion() : QRegion(area), m_window);
     }
 }
 

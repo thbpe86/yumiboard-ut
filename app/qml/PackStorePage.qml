@@ -9,18 +9,6 @@ SettingsPage {
 
     Component.onCompleted: if (packManager.indexUrl.length > 0 && packManager.available.length === 0) packManager.refresh()
 
-    Connections {
-        target: packManager
-        function onPackInstalled(id) {
-            // Enable a freshly downloaded language right away.
-            var l = kbdSettings.get("languages/enabled").slice()
-            if (l.indexOf(id) < 0) {
-                l.push(id)
-                kbdSettings.set("languages/enabled", l)
-            }
-        }
-    }
-
     InfoLabel {
         text: qsTr("Language packs contain a keyboard layout and a word list. They are built from "
                    + "FlorisBoard layouts (Apache-2.0) and the HeliBoard/AOSP word lists; each pack lists its sources and license.")

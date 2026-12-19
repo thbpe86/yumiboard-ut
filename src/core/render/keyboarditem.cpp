@@ -254,6 +254,11 @@ QRectF KeyboardItem::keyAreaRect() const
     const qreal padX = Paths::dp(3), padTop = Paths::dp(2), padBottom = Paths::dp(4);
     QRectF r(padX, top + padTop, qMax<qreal>(0, width() - 2 * padX),
              qMax<qreal>(0, height() - top - padTop - padBottom));
+    // A floating number pad: keys inset from the rounded card's edge.
+    if (m_controller && m_controller->isFloatingPad()) {
+        const qreal in = KeyboardController::floatingInset();
+        return QRectF(in, top + in, qMax<qreal>(0, width() - 2 * in), qMax<qreal>(0, height() - top - 2 * in));
+    }
     // A number pad's few columns would stretch across a landscape screen.
     if (m_controller && m_controller->isCompactPad() && r.width() > r.height() * 2.0) {
         const qreal w = r.height() * 2.0;
@@ -537,8 +542,11 @@ QSGNode *KeyboardItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
     }
 
     // ---- background -------------------------------------------------------
+    // A floating number pad is a rounded card (drawn with the keys below);
+    // the plain full-size background stays transparent.
+    const bool floating = m_controller->isFloatingPad();
     node->background->setRect(boundingRect());
-    node->background->setColor(th.color(QStringLiteral("background.color")));
+    node->background->setColor(floating ? QColor(Qt::transparent) : th.color(QStringLiteral("background.color")));
     if (node->bgVersion != m_bgVersion) {
         node->bgVersion = m_bgVersion;
         if (node->bgImage) {
@@ -561,13 +569,17 @@ QSGNode *KeyboardItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         const qreal s = qMax(width() / is.width(), height() / is.height());
         const QSizeF sz = is * s;
         node->bgImage->setRect(QRectF((width() - sz.width()) / 2, (height() - sz.height()) / 2, sz.width(), sz.height()));
-        node->bgOpacity->setOpacity(th.number(QStringLiteral("background.imageOpacity")));
+        node->bgOpacity->setOpacity(floating ? 0.0 : th.number(QStringLiteral("background.imageOpacity")));
     }
 
     // ---- keys ---------------------------------------------------------------
     RectBatch rects;
     TextBatch texts;
     TextBatch sugTexts;
+    if (floating) {
+        rects.add(boundingRect(), KeyboardController::floatingRadius(), th.color(QStringLiteral("background.color")), aa,
+                  qMax<qreal>(1.0, Paths::dp(1)), th.color(QStringLiteral("suggestions.divider")));
+    }
     RectBatch overlay;
     TextBatch overlayTexts;
 

@@ -382,11 +382,21 @@ bool KeyboardController::isCompactPad() const
 
 QSizeF KeyboardController::keyboardSize() const
 {
+    if (isCompactPad() && !m_layer.rows.isEmpty())
+        return padGeometry().size;
+    return fullKeyboardSize();
+}
+
+QSizeF KeyboardController::fullKeyboardSize() const
+{
     const qreal h = m_settings->realValue(m_landscape ? SettingKey::HeightLandscape : SettingKey::HeightPortrait);
     const qreal w = m_settings->realValue(m_landscape ? SettingKey::WidthLandscape : SettingKey::WidthPortrait);
-    const QSizeF full(m_screen.width() * qBound(0.4, w, 1.0), m_screen.height() * qBound(0.15, h, 0.75));
-    if (!isCompactPad() || m_layer.rows.isEmpty())
-        return full;
+    return QSizeF(m_screen.width() * qBound(0.4, w, 1.0), m_screen.height() * qBound(0.15, h, 0.75));
+}
+
+KeyboardController::PadGeometry KeyboardController::padGeometry() const
+{
+    const QSizeF full = fullKeyboardSize();
     // Rows as tall as the letter keyboard's: letter rows + number row +
     // bottom row share what the suggestion bar leaves.
     const int letterRows = qMax(3, int((m_letters.rows().isEmpty() ? LetterLayout::fallback() : m_letters).rows().size()))
@@ -394,16 +404,51 @@ QSizeF KeyboardController::keyboardSize() const
     const qreal padding = Paths::dp(6); // keyAreaRect's top + bottom padding
     // Pads get 20% taller rows than letters: digits (PIN codes) are typed
     // with less context, so bigger targets help.
-    const qreal rowH = 1.2 * (full.height() - suggestionBarHeight(full.height()) - padding) / letterRows;
-    return QSizeF(full.width(), qMin(full.height(), m_layer.rows.size() * rowH + padding));
+    qreal rowH = 1.2 * (full.height() - suggestionBarHeight(full.height()) - padding) / letterRows;
+    // On a large screen that would give huge keys: no taller than a
+    // fingertip-sized key (a phone in portrait stays below this).
+    if (m_pxPerMm > 0)
+        rowH = qMin(rowH, 13.0 * m_pxPerMm);
+    int cols = 1;
+    for (const auto &row : m_layer.rows)
+        cols = qMax(cols, int(row.size()));
+    PadGeometry g;
+    // Keys about 1.6 times as wide as tall.
+    const qreal width = cols * rowH * 1.6 + 2 * floatingInset();
+    g.floating = width < full.width() * 0.85;
+    const qreal inner = g.floating ? 2 * floatingInset() : padding;
+    const qreal height = qMin(full.height(), m_layer.rows.size() * rowH + inner);
+    g.size = QSizeF(g.floating ? width : full.width(), height);
+    return g;
 }
 
-void KeyboardController::setScreen(const QSize &size, bool landscape)
+bool KeyboardController::isFloatingPad() const
 {
-    if (size == m_screen && landscape == m_landscape)
+    return isCompactPad() && !m_layer.rows.isEmpty() && padGeometry().floating;
+}
+
+qreal KeyboardController::floatingMargin()
+{
+    return Paths::dp(12);
+}
+
+qreal KeyboardController::floatingRadius()
+{
+    return Paths::dp(14);
+}
+
+qreal KeyboardController::floatingInset()
+{
+    return Paths::dp(8);
+}
+
+void KeyboardController::setScreen(const QSize &size, bool landscape, qreal pxPerMm)
+{
+    if (size == m_screen && landscape == m_landscape && qFuzzyCompare(pxPerMm + 1, m_pxPerMm + 1))
         return;
     m_screen = size;
     m_landscape = landscape;
+    m_pxPerMm = pxPerMm;
     Q_EMIT sizeChanged();
 }
 

@@ -9,6 +9,7 @@
 class Feedback;
 class KeyboardController;
 class KeyboardItem;
+class LomiriOskSettings;
 class QQuickItem;
 class QQuickWindow;
 class Settings;
@@ -58,6 +59,7 @@ private:
     QQuickWindow *m_window = nullptr;
     QQuickItem *m_container = nullptr;
     KeyboardItem *m_item = nullptr;
+    LomiriOskSettings *m_osk = nullptr;
     bool m_visible = false;
     QRect m_requestedGeometry; // what we last asked the shell for
     QSize m_loggedSize;
