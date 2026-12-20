@@ -170,6 +170,8 @@ private Q_SLOTS:
 
     void optionalKeysFollowSettings()
     {
+        QVERIFY(!key(KeyAction::Tab)); // off by default
+        m_settings->set(SettingKey::TabKey, true);
         QVERIFY(key(KeyAction::Tab));
         QVERIFY(key(KeyAction::Enter));
         QVERIFY(key(KeyAction::Symbols));
@@ -295,6 +297,8 @@ private Q_SLOTS:
 
     void bottomPaddingAddsHeight()
     {
+        QCOMPARE(m_settings->realValue(SettingKey::BottomPadding), 20.0); // default
+        m_settings->set(SettingKey::BottomPadding, 0);
         m_c->setScreen(QSize(400, 800), false);
         const QSizeF before = m_c->keyboardSize();
         m_settings->set(SettingKey::BottomPadding, 20);
@@ -334,7 +338,7 @@ private Q_SLOTS:
         QCOMPARE(m_settings->realValue(SettingKey::HeightPortrait), 0.75);
         m_c->resizeBy(0, -1.0, false);
         QCOMPARE(m_settings->realValue(SettingKey::WidthPortrait), 0.4);
-        QCOMPARE(m_c->keyboardSize(), QSizeF(160, 600));
+        QCOMPARE(m_c->keyboardSize(), QSizeF(160, 600 + m_c->bottomPadding()));
     }
 
     // "Suggestion bar" off hides the bar even while swipe typing is on.

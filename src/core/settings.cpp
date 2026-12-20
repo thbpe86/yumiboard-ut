@@ -12,13 +12,13 @@ const QVariantMap &Settings::defaults()
     static const QVariantMap d = {
         {SettingKey::HeightPortrait, 0.36},
         {SettingKey::HeightLandscape, 0.56},
-        {SettingKey::BottomPadding, 0},
+        {SettingKey::BottomPadding, 20},
         {SettingKey::WidthPortrait, 1.0},
         {SettingKey::WidthLandscape, 1.0},
         {SettingKey::Alignment, QStringLiteral("center")},
-        // The four optional rows/keys are on by default.
+        // The optional rows/keys: all on by default except Tab.
         {SettingKey::NumberRow, true},
-        {SettingKey::TabKey, true},
+        {SettingKey::TabKey, false},
         {SettingKey::EnterKey, true},
         {SettingKey::SymbolsKey, true},
         {SettingKey::KeyHints, true},

@@ -10,11 +10,11 @@ class TestSettings : public QObject
     TestEnvironment m_env;
 
 private Q_SLOTS:
-    void optionalKeysDefaultOn()
+    void optionalKeysDefaults()
     {
         Settings s(nullptr, false);
         QVERIFY(s.boolValue(SettingKey::NumberRow));
-        QVERIFY(s.boolValue(SettingKey::TabKey));
+        QVERIFY(!s.boolValue(SettingKey::TabKey)); // the only one off
         QVERIFY(s.boolValue(SettingKey::EnterKey));
         QVERIFY(s.boolValue(SettingKey::SymbolsKey));
         QCOMPARE(s.languages(), QStringList{QStringLiteral("en_US")});
@@ -24,16 +24,16 @@ private Q_SLOTS:
     {
         {
             Settings s(nullptr, false);
-            s.set(SettingKey::TabKey, false);
+            s.set(SettingKey::TabKey, true);
             s.set(SettingKey::HeightPortrait, 0.33);
             s.set(SettingKey::Languages, QStringList{QStringLiteral("en_US"), QStringLiteral("de")});
         }
         Settings s(nullptr, false);
-        QVERIFY(!s.boolValue(SettingKey::TabKey));
+        QVERIFY(s.boolValue(SettingKey::TabKey));
         QCOMPARE(s.realValue(SettingKey::HeightPortrait), 0.33);
         QCOMPARE(s.languages().size(), 2);
         s.reset(SettingKey::TabKey);
-        QVERIFY(s.boolValue(SettingKey::TabKey));
+        QVERIFY(!s.boolValue(SettingKey::TabKey));
         s.resetAll();
     }
 

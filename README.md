@@ -108,9 +108,9 @@ All settings apply immediately, and the preview at the bottom of each page shows
 
 - **Languages**: enable languages, choose a layout for each, and download more.
 - **Layout & size**:
-  - turn the number row, Tab, Enter and Symbols keys on or off, and the small long-press hints in key corners (landscape always hides the number row, leaving more height for the letters);
+  - turn the number row, Tab (off by default), Enter and Symbols keys on or off, and the small long-press hints in key corners (landscape always hides the number row, leaving more height for the letters);
   - set the height and width separately for portrait and landscape;
-  - add bottom padding, so the bottom row stays clear of rounded screen corners;
+  - set the bottom padding (20 dp by default), so the bottom row stays clear of rounded screen corners;
   - align a narrower keyboard to the left, centre or right for one-handed typing.
 - **Typing**:
   - swipe typing and the swipe trail;
