@@ -110,6 +110,12 @@ public:
     // pxPerMm: physical density of the screen (0 = unknown). Caps the number
     // pad's key height on large screens (convergence, external monitors).
     void setScreen(const QSize &size, bool landscape, qreal pxPerMm = 0);
+    // Orientation only (the settings preview): landscape hides the number row.
+    void setLandscape(bool landscape);
+    // Space kept free under the bottom row (rounded screen corners), in px.
+    qreal bottomPadding() const;
+    // The number row as shown: the setting, but never in landscape.
+    bool numberRowShown() const;
     QSize screenSize() const { return m_screen; }
     bool landscape() const { return m_landscape; }
 

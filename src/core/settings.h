@@ -69,7 +69,9 @@ inline const QString HeightLandscape = QStringLiteral("layout/heightLandscape");
 inline const QString WidthPortrait = QStringLiteral("layout/widthPortrait");
 inline const QString WidthLandscape = QStringLiteral("layout/widthLandscape");
 inline const QString Alignment = QStringLiteral("layout/alignment"); // left|center|right
-inline const QString NumberRow = QStringLiteral("layout/numberRow");
+inline const QString NumberRow = QStringLiteral("layout/numberRow"); // portrait only
+// Empty space under the bottom row, in dp, for rounded screen corners.
+inline const QString BottomPadding = QStringLiteral("layout/bottomPadding");
 inline const QString TabKey = QStringLiteral("layout/tabKey");
 inline const QString EnterKey = QStringLiteral("layout/enterKey");
 inline const QString SymbolsKey = QStringLiteral("layout/symbolsKey");

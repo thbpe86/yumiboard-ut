@@ -9,8 +9,8 @@
 #   flatpak-spawn --host podman run --rm --init -v $PWD:/src:z yumiboard-dev \
 #       xvfb-run -a -s "-screen 0 1280x1024x24" dbus-launch --exit-with-session sh /src/tools/maliit-e2e/run.sh
 #
-# Key coordinates assume the default en_US layout, landscape 1280x1024 and
-# default settings. Screenshots go to build/shots/maliit_*.png.
+# Key coordinates assume the default en_US layout, landscape 1280x1024 (no
+# number row in landscape) and default settings. Screenshots go to build/shots/maliit_*.png.
 set -u
 SRC=${SRC:-/src}
 PLUGIN=$SRC/build/src/plugin/libyumiboard-plugin.so
@@ -53,8 +53,8 @@ swipe() {
     xdotool mouseup 1; sleep 1
 }
 # h e l l o <space>, then swipe w-o-r-l-d
-tap 767 764; tap 321 661; tap 1149 764; tap 1149 764; tap 1085 661; tap 700 968
-swipe 194 661 1085 661 449 661 1149 764 385 764
+tap 767 694; tap 321 564; tap 1149 694; tap 1149 694; tap 1085 564; tap 700 955
+swipe 194 564 1085 564 449 564 1149 694 385 694
 import -window root "$SRC/build/shots/maliit_typed.png"
 kill $CLIENT $SERVER 2>/dev/null
 

@@ -101,7 +101,7 @@ void KeyboardController::onSettingChanged(const QString &key)
         if (chosenLayout() != m_layoutId)
             loadLanguage(m_language);
     } else if (key.startsWith(QLatin1String("layout/height")) || key.startsWith(QLatin1String("layout/width"))
-               || key == SettingKey::Alignment) {
+               || key == SettingKey::Alignment || key == SettingKey::BottomPadding) {
         Q_EMIT sizeChanged();
     } else if (key.startsWith(QLatin1String("layout/"))) {
         rebuildLayer();
@@ -211,7 +211,7 @@ void KeyboardController::rebuildLayer()
 {
     const QSizeF sizeBefore = keyboardSize();
     LayoutOptions o;
-    o.numberRow = m_settings->boolValue(SettingKey::NumberRow);
+    o.numberRow = numberRowShown();
     o.tabKey = m_settings->boolValue(SettingKey::TabKey);
     o.enterKey = m_settings->boolValue(SettingKey::EnterKey);
     o.symbolsKey = m_settings->boolValue(SettingKey::SymbolsKey);
@@ -391,7 +391,19 @@ QSizeF KeyboardController::fullKeyboardSize() const
 {
     const qreal h = m_settings->realValue(m_landscape ? SettingKey::HeightLandscape : SettingKey::HeightPortrait);
     const qreal w = m_settings->realValue(m_landscape ? SettingKey::WidthLandscape : SettingKey::WidthPortrait);
-    return QSizeF(m_screen.width() * qBound(0.4, w, 1.0), m_screen.height() * qBound(0.15, h, 0.75));
+    return QSizeF(m_screen.width() * qBound(0.4, w, 1.0),
+                  m_screen.height() * qBound(0.15, h, 0.75) + bottomPadding());
+}
+
+qreal KeyboardController::bottomPadding() const
+{
+    return Paths::dp(qBound(0.0, m_settings->realValue(SettingKey::BottomPadding), 60.0));
+}
+
+bool KeyboardController::numberRowShown() const
+{
+    // Landscape has little height to spare: letters get it instead.
+    return m_settings->boolValue(SettingKey::NumberRow) && !m_landscape;
 }
 
 KeyboardController::PadGeometry KeyboardController::padGeometry() const
@@ -400,11 +412,13 @@ KeyboardController::PadGeometry KeyboardController::padGeometry() const
     // Rows as tall as the letter keyboard's: letter rows + number row +
     // bottom row share what the suggestion bar leaves.
     const int letterRows = qMax(3, int((m_letters.rows().isEmpty() ? LetterLayout::fallback() : m_letters).rows().size()))
-        + (m_settings->boolValue(SettingKey::NumberRow) ? 1 : 0) + 1;
+        + (numberRowShown() ? 1 : 0) + 1;
     const qreal padding = Paths::dp(6); // keyAreaRect's top + bottom padding
     // Pads get 20% taller rows than letters: digits (PIN codes) are typed
     // with less context, so bigger targets help.
-    qreal rowH = 1.2 * (full.height() - suggestionBarHeight(full.height()) - padding) / letterRows;
+    const qreal bottom = bottomPadding();
+    const qreal keysH = full.height() - bottom; // the letter keyboard without the corner padding
+    qreal rowH = 1.2 * (keysH - suggestionBarHeight(keysH) - padding) / letterRows;
     // On a large screen that would give huge keys: no taller than a
     // fingertip-sized key (a phone in portrait stays below this).
     if (m_pxPerMm > 0)
@@ -416,7 +430,8 @@ KeyboardController::PadGeometry KeyboardController::padGeometry() const
     // Keys about 1.6 times as wide as tall.
     const qreal width = cols * rowH * 1.6 + 2 * floatingInset();
     g.floating = width < full.width() * 0.85;
-    const qreal inner = g.floating ? 2 * floatingInset() : padding;
+    // A floating card is lifted by the padding instead (see the plugin).
+    const qreal inner = g.floating ? 2 * floatingInset() : padding + bottom;
     const qreal height = qMin(full.height(), m_layer.rows.size() * rowH + inner);
     g.size = QSizeF(g.floating ? width : full.width(), height);
     return g;
@@ -446,10 +461,18 @@ void KeyboardController::setScreen(const QSize &size, bool landscape, qreal pxPe
 {
     if (size == m_screen && landscape == m_landscape && qFuzzyCompare(pxPerMm + 1, m_pxPerMm + 1))
         return;
+    const bool turned = landscape != m_landscape;
     m_screen = size;
     m_landscape = landscape;
     m_pxPerMm = pxPerMm;
+    if (turned)
+        rebuildLayer(); // the number row follows the orientation
     Q_EMIT sizeChanged();
+}
+
+void KeyboardController::setLandscape(bool landscape)
+{
+    setScreen(m_screen, landscape, m_pxPerMm);
 }
 
 void KeyboardController::setResizeMode(bool on)

@@ -156,7 +156,8 @@ void InputMethod::relayout()
     qreal y = logical.height() - kb.height();
     const QString align = m_controller->alignment();
     if (m_controller->isFloatingPad()) {
-        y -= KeyboardController::floatingMargin(); // centred card, off the bottom edge
+        // Centred card, off the bottom edge (and clear of rounded corners).
+        y -= KeyboardController::floatingMargin() + m_controller->bottomPadding();
     } else if (align == QLatin1String("left")) {
         x = 0;
     } else if (align == QLatin1String("right")) {

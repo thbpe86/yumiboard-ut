@@ -3,6 +3,7 @@
 
 #include "keyboard/keyboardcontroller.h"
 #include "keyboard/textsink.h"
+#include "paths.h"
 #include "settings.h"
 #include "testutil.h"
 
@@ -276,6 +277,39 @@ private Q_SLOTS:
         QVERIFY(pad.width() > pad.height()); // keys wider than tall
         m_c->setEditorState(EditorState());
         QVERIFY(!m_c->isFloatingPad());
+    }
+
+    void landscapeHidesNumberRow()
+    {
+        QVERIFY(m_settings->boolValue(SettingKey::NumberRow));
+        m_c->setScreen(QSize(400, 800), false);
+        const int portraitRows = m_c->layer().rows.size();
+        m_c->setScreen(QSize(800, 400), true);
+        QCOMPARE(int(m_c->layer().rows.size()), portraitRows - 1);
+        m_c->setScreen(QSize(400, 800), false);
+        QCOMPARE(int(m_c->layer().rows.size()), portraitRows);
+        // Portrait still follows the setting.
+        m_settings->set(SettingKey::NumberRow, false);
+        QCOMPARE(int(m_c->layer().rows.size()), portraitRows - 1);
+    }
+
+    void bottomPaddingAddsHeight()
+    {
+        m_c->setScreen(QSize(400, 800), false);
+        const QSizeF before = m_c->keyboardSize();
+        m_settings->set(SettingKey::BottomPadding, 20);
+        QCOMPARE(m_c->bottomPadding(), Paths::dp(20));
+        QCOMPARE(m_c->keyboardSize().height(), before.height() + Paths::dp(20));
+        QCOMPARE(m_c->keyboardSize().width(), before.width());
+        // A full-width number pad keeps its key rows and grows by the padding.
+        EditorState s;
+        s.contentType = ContentType::Number;
+        m_settings->set(SettingKey::BottomPadding, 0);
+        m_c->setEditorState(s);
+        const qreal padBefore = m_c->keyboardSize().height();
+        m_settings->set(SettingKey::BottomPadding, 20);
+        QCOMPARE(m_c->keyboardSize().height(), padBefore + Paths::dp(20));
+        m_c->setEditorState(EditorState());
     }
 
     void shiftStates()

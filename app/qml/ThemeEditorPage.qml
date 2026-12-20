@@ -30,16 +30,17 @@ Page {
         values = copy
         dirty = true
     }
+    property string statusText: ""
     function save(apply) {
         var id = themeStore.save(themeId, name, dark, values)
         if (id.length === 0) {
-            status.text = qsTr("Could not save the theme")
+            statusText = qsTr("Could not save the theme")
             return
         }
         themeId = id
         dirty = false
         if (apply) kbdSettings.set(dark && kbdSettings.get("theme/followSystem") ? "theme/darkId" : "theme/id", id)
-        status.text = apply ? qsTr("Saved and applied") : qsTr("Saved")
+        statusText = apply ? qsTr("Saved and applied") : qsTr("Saved")
     }
 
     KeyboardPreview {
@@ -84,7 +85,7 @@ Page {
                 Layout.fillWidth: true
                 Button { text: qsTr("Save"); enabled: page.dirty; onClicked: page.save(false) }
                 Button { text: qsTr("Save and use"); highlighted: true; onClicked: page.save(true) }
-                Label { id: status; Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7 }
+                Label { text: page.statusText; Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7 }
             }
         }
 
@@ -180,13 +181,13 @@ Page {
         // Live preview while picking; Cancel restores the previous value.
         property var restore: null
         property string editingKey: ""
-        function preview(v) {
+        function livePreview(v) {
             var copy = Object.assign({}, page.values)
             copy[editingKey] = v
             page.values = copy
         }
-        onChanged: if (editingKey.length > 0) preview(color)
-        onRejected: if (editingKey.length > 0) preview(restore)
+        onChanged: if (editingKey.length > 0) livePreview(value)
+        onRejected: if (editingKey.length > 0) livePreview(restore)
         onClosed: editingKey = ""
     }
 }

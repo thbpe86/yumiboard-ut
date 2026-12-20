@@ -13,16 +13,18 @@ Rectangle {
     readonly property bool landscape: Window.width > Window.height
     readonly property real heightFraction: { kbdSettings.revision; return Number(kbdSettings.get(landscape ? "layout/heightLandscape" : "layout/heightPortrait")) }
     readonly property real widthFraction: { kbdSettings.revision; return Number(kbdSettings.get(landscape ? "layout/widthLandscape" : "layout/widthPortrait")) }
+    readonly property real bottomPadding: { kbdSettings.revision; return Number(kbdSettings.get("layout/bottomPadding")) * kbd.dpScale }
     readonly property string alignment: { kbdSettings.revision; return String(kbdSettings.get("layout/alignment")) }
 
     color: "transparent"
-    implicitHeight: followSize ? Math.round(Window.height * heightFraction) : 260
+    implicitHeight: followSize ? Math.round(Window.height * heightFraction + bottomPadding) : 260 + bottomPadding
 
     KeyboardItem {
         id: kbd
         objectName: "previewKeyboard"
         demo: true
         settings: kbdSettings
+        landscape: root.landscape
         height: parent.height
         width: root.followSize ? Math.round(parent.width * root.widthFraction) : parent.width
         x: !root.followSize || root.alignment === "center" ? (parent.width - width) / 2

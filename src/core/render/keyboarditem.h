@@ -33,6 +33,10 @@ class KeyboardItem : public QQuickItem
     // Demo mode: the settings to follow (the settings app's own instance, so
     // every change shows immediately). Unset: built-in defaults.
     Q_PROPERTY(QObject *settings READ settings WRITE setSettings NOTIFY settingsChanged)
+    // Demo mode: show the keyboard as in landscape (no number row).
+    Q_PROPERTY(bool landscape READ landscape WRITE setLandscape NOTIFY landscapeChanged)
+    // Pixels per dp, for sizing a preview like the real keyboard.
+    Q_PROPERTY(qreal dpScale READ dpScale CONSTANT)
 
 public:
     explicit KeyboardItem(QQuickItem *parent = nullptr);
@@ -51,6 +55,9 @@ public:
     void setThemeDark(bool d);
     QObject *settings() const;
     void setSettings(QObject *s);
+    bool landscape() const { return m_landscape; }
+    void setLandscape(bool on);
+    qreal dpScale() const;
 
     QRectF keyAreaRect() const;
     QRectF suggestionBarRect() const;
@@ -58,6 +65,7 @@ public:
 Q_SIGNALS:
     void controllerChanged();
     void demoChanged();
+    void landscapeChanged();
     void themeValuesChanged();
     void settingsChanged();
 
@@ -157,6 +165,7 @@ private:
     QPointer<KeyboardController> m_controller;
     KeyboardController *m_ownController = nullptr;
     bool m_demo = false;
+    bool m_landscape = false;
     QPointer<Settings> m_demoSettings;
     QVariantMap m_themeValues;
     bool m_themeDark = false;

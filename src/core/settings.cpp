@@ -11,7 +11,8 @@ const QVariantMap &Settings::defaults()
 {
     static const QVariantMap d = {
         {SettingKey::HeightPortrait, 0.36},
-        {SettingKey::HeightLandscape, 0.495},
+        {SettingKey::HeightLandscape, 0.56},
+        {SettingKey::BottomPadding, 0},
         {SettingKey::WidthPortrait, 1.0},
         {SettingKey::WidthLandscape, 1.0},
         {SettingKey::Alignment, QStringLiteral("center")},

@@ -150,6 +150,12 @@ void KeyboardItem::setController(KeyboardController *c)
     if (c) {
         connect(c, &KeyboardController::layerChanged, this, &KeyboardItem::onLayerChanged);
         connect(c, &KeyboardController::shiftChanged, this, [this] { update(); });
+        // Bottom padding or orientation can move the keys without resizing us.
+        connect(c, &KeyboardController::sizeChanged, this, [this] {
+            if (m_controller && m_controller->keyArea() != keyAreaRect())
+                relayout();
+            update();
+        });
         connect(c, &KeyboardController::themeChanged, this, &KeyboardItem::onThemeChanged);
         connect(c, &KeyboardController::suggestionsChanged, this, &KeyboardItem::onSuggestionsChanged);
         connect(c, &KeyboardController::resizeModeChanged, this, [this] {
@@ -200,11 +206,27 @@ void KeyboardItem::componentComplete()
         createDemoController();
 }
 
+void KeyboardItem::setLandscape(bool on)
+{
+    if (on == m_landscape)
+        return;
+    m_landscape = on;
+    if (m_ownController)
+        m_ownController->setLandscape(on);
+    Q_EMIT landscapeChanged();
+}
+
+qreal KeyboardItem::dpScale() const
+{
+    return Paths::dp(1);
+}
+
 void KeyboardItem::createDemoController()
 {
     KeyboardController *old = m_ownController;
     m_ownController = new KeyboardController(m_demoSettings, nullptr, this, false);
     m_ownController->setPreview(true);
+    m_ownController->setLandscape(m_landscape);
     setController(m_ownController);
     delete old;
 }
@@ -245,13 +267,18 @@ QRectF KeyboardItem::suggestionBarRect() const
 {
     if (!m_controller || !m_controller->suggestionBarVisible())
         return QRectF();
-    return QRectF(0, 0, width(), KeyboardController::suggestionBarHeight(height()));
+    // Sized from the keyboard without its corner padding, so the padding
+    // never changes the bar.
+    const qreal pad = m_controller->isFloatingPad() ? 0 : m_controller->bottomPadding();
+    return QRectF(0, 0, width(), KeyboardController::suggestionBarHeight(qMax<qreal>(0, height() - pad)));
 }
 
 QRectF KeyboardItem::keyAreaRect() const
 {
     const qreal top = suggestionBarRect().height();
-    const qreal padX = Paths::dp(3), padTop = Paths::dp(2), padBottom = Paths::dp(4);
+    const qreal padX = Paths::dp(3), padTop = Paths::dp(2);
+    // Extra room under the bottom row for rounded screen corners.
+    const qreal padBottom = Paths::dp(4) + (m_controller ? m_controller->bottomPadding() : 0);
     QRectF r(padX, top + padTop, qMax<qreal>(0, width() - 2 * padX),
              qMax<qreal>(0, height() - top - padTop - padBottom));
     // A floating number pad: keys inset from the rounded card's edge.

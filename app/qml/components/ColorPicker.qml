@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.12
 
 // HSV + alpha colour picker with a hex field and a small palette.
 // open(initialColor, callback): callback(colorString "#aarrggbb") on accept;
-// `changed(color)` fires while editing for live previews.
+// `changed(value)` fires while editing for live previews.
 Dialog {
     id: dlg
     property real hue: 0
@@ -15,7 +15,7 @@ Dialog {
     // Height of the on-screen keyboard, so the hex field stays above it.
     property real keyboardHeight: 0
     readonly property color current: Qt.hsva(hue, sat, val, alpha)
-    signal changed(string color)
+    signal changed(string value)
 
     modal: true
     standardButtons: Dialog.Ok | Dialog.Cancel
@@ -28,7 +28,9 @@ Dialog {
         return "#" + hex2(c.a) + hex2(c.r) + hex2(c.g) + hex2(c.b)
     }
     function setFrom(c) {
-        var col = Qt.color(c)
+        // Qt.color() is Qt 6 only; lighter(c, 1.0) turns a colour string
+        // into a color value (alpha kept) on Qt 5.15.
+        var col = Qt.lighter(c, 1.0)
         // hsvHue is -1 for greys: keep the current hue then.
         if (col.hsvHue >= 0) hue = col.hsvHue
         sat = col.hsvSaturation
